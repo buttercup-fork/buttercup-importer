@@ -1,5 +1,9 @@
 # Buttercup importer changelog
 
+## Unreleased (CodeKunde fork)
+
+ * **Fixed**: KeePass XML: an empty value that KeePass protects in memory (eg. an empty password) was imported as the text `[object Object]`. It's now imported as an empty value (B-871)
+
 ## v3.2.1
 _2026-11-26_ (CodeKunde fork)
 
