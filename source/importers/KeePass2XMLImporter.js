@@ -9,8 +9,10 @@ function extractString(obj) {
         return obj;
     } else if (Array.isArray(obj)) {
         var first = obj.length > 0 ? obj[0] : false;
-        if (typeof first === "object" && first.hasOwnProperty("_")) {
-            return first["_"];
+        if (first !== null && typeof first === "object") {
+            // An element with attributes (eg. ProtectInMemory) is an object:
+            // its text is under "_", and an empty one has no "_" (B-871)
+            return typeof first["_"] === "string" ? first["_"] : "";
         }
         return obj.join(", ");
     } else {

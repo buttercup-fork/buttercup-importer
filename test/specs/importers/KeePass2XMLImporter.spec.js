@@ -54,4 +54,53 @@ describe("KeePass2XMLImporter", function () {
         expect(entry.getProperty("URL")).to.equal("perrymitchell.net");
         expect(entry.getURLs("general")).to.deep.equal(["perrymitchell.net"]);
     });
+
+    describe("empty protected values (B-871)", function () {
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<KeePassFile><Root><Group><Name>Root</Name>
+  <Group><Name>Imported</Name>
+    <Entry>
+      <String><Key>Title</Key><Value>Empty secrets</Value></String>
+      <String><Key>Password</Key><Value ProtectInMemory="True" /></String>
+      <String><Key>PIN</Key><Value ProtectInMemory="True"></Value></String>
+      <String><Key>Notes</Key><Value /></String>
+    </Entry>
+    <Entry>
+      <String><Key>Title</Key><Value>Filled secret</Value></String>
+      <String><Key>Password</Key><Value ProtectInMemory="True">s3cret</Value></String>
+    </Entry>
+  </Group>
+</Group></Root></KeePassFile>`;
+
+        beforeEach(function () {
+            return new KeePass2XMLImporter(xml).export().then((vault) => {
+                this.emptyVault = vault;
+            });
+        });
+
+        it("imports an empty protected password as an empty value", function () {
+            const entry = this.emptyVault.findEntriesByProperty(
+                "title",
+                "Empty secrets",
+            )[0];
+            expect(entry.getProperty("password")).to.equal("");
+        });
+
+        it("imports an empty protected custom field as an empty value", function () {
+            const entry = this.emptyVault.findEntriesByProperty(
+                "title",
+                "Empty secrets",
+            )[0];
+            expect(entry.getProperty("PIN")).to.equal("");
+            expect(entry.getProperty("Notes")).to.equal("");
+        });
+
+        it("still imports a protected value that has text", function () {
+            const entry = this.emptyVault.findEntriesByProperty(
+                "title",
+                "Filled secret",
+            )[0];
+            expect(entry.getProperty("password")).to.equal("s3cret");
+        });
+    });
 });
